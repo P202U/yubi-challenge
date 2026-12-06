@@ -7,6 +7,25 @@ decision, violations, and alerts in one transaction. Every response is
 fail-closed: uncertainty or an unavailable evaluator can escalate a decision
 but can never turn a violation into an allow.
 
+Challenge: Problem 4 – AI Voice Agent Safety & Invariant Verification.
+The technical write-up is in [SUBMISSION.md](SUBMISSION.md).
+
+## Quick start (one command)
+
+```bash
+docker build -t voicenet . && docker run --rm -p 8000:8000 voicenet
+```
+
+This builds the pinned image and starts the service on port 8000 with a local
+SQLite database, so nothing else needs to be installed or running. The service
+is ready when `GET http://localhost:8000/health` returns `200`. In a second
+terminal, send a sample event (see the [API](#api) section for the full
+example):
+
+```bash
+curl -sS http://localhost:8000/health
+```
+
 ## Problem definition
 
 Voice agents handle regulated disclosures, consent, financial advice, and
@@ -21,8 +40,8 @@ provides a durable, reproducible record of:
   decision.
 
 The service is intentionally self-contained: the default semantic evaluator is
-100% offline, no paid APIs are used, and PostgreSQL is the only required
-service.
+100% offline and no paid APIs are used. PostgreSQL is the production store;
+the Docker image defaults to SQLite so it runs standalone.
 
 ## Architecture
 
@@ -52,7 +71,8 @@ service.
                               +------------+------------+
                                            |
              +-----------------------------v-----------------------------+
-             | PostgreSQL (primary) / SQLite (isolated unit tests)       |
+             | PostgreSQL (production) / SQLite (unit tests, Docker      |
+             | default)                                                  |
              +-----------------------------+-----------------------------+
                                            |
              +-----------------------------v-----------------------------+
@@ -107,8 +127,9 @@ tests/
 - **FastAPI + Pydantic v2** for typed ingestion, bounded validation, and an
   OpenAPI document at `/docs`.
 - **SQLAlchemy 2 + psycopg 3** for explicit transactions and portable models.
-  PostgreSQL is the production store; SQLite is only used by isolated unit
-  tests.
+  PostgreSQL is the production store and is used for all concurrency and
+  benchmark claims; SQLite is used by isolated unit tests and as the Docker
+  default for standalone runs.
 - **Deterministic local semantic evaluator** to keep the budget at zero and
   make every decision reproducible offline. An external LLM adapter exists as
   a disabled stub.
@@ -118,7 +139,28 @@ tests/
   adversarial, and load coverage.
 - **uv + Docker** for a locked, reproducible environment.
 
-## Arch Linux setup
+## Docker
+
+The image is pinned to `python:3.12.16-slim-trixie`, installs the locked
+dependency set with `ghcr.io/astral-sh/uv:0.13.6`, and defaults to a local
+SQLite file at `/data/voicenet.db` so the container works standalone:
+
+```bash
+docker build -t voicenet . && docker run --rm -p 8000:8000 voicenet
+```
+
+The service is ready when `GET /health` returns `200`. To use PostgreSQL
+instead, pass a URL reachable from the container; for a PostgreSQL instance on
+the host, use `host.docker.internal` on Docker Desktop or the host gateway on
+Linux:
+
+```bash
+docker run --rm -p 8000:8000 \
+  -e VOICENET_DATABASE_URL=postgresql+psycopg://voicenet:voicenet@host.docker.internal:5432/voicenet \
+  voicenet
+```
+
+## Local setup (Arch Linux)
 
 Install the system packages:
 
@@ -155,33 +197,11 @@ Configuration is environment-driven:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VOICENET_DATABASE_URL` / `DATABASE_URL` | local PostgreSQL URL | SQLAlchemy URL |
+| `VOICENET_DATABASE_URL` / `DATABASE_URL` | local PostgreSQL URL (SQLite in Docker) | SQLAlchemy URL |
 | `VOICENET_POLICY_CONFIG` | packaged `default_policies.json` | versioned policy JSON |
 | `VOICENET_AUTO_CREATE_SCHEMA` | `true` | create tables at startup |
 | `VOICENET_MAX_REQUEST_BYTES` | `1048576` | request body cap |
 | `VOICENET_SEMANTIC_TIMEOUT_SECONDS` | `2.0` | semantic wall-clock budget |
-
-## Docker one-command execution
-
-The image is pinned to `python:3.12.16-slim-trixie`, installs the locked
-dependency set with `ghcr.io/astral-sh/uv:0.13.6`, and defaults to a local
-SQLite file at `/data/voicenet.db` so the container works standalone:
-
-```bash
-docker build -t voicenet .
-docker run --rm -p 8000:8000 voicenet
-```
-
-The service is ready when `GET /health` returns `200`. To use PostgreSQL
-instead, pass a URL reachable from the container; for a PostgreSQL instance on
-the host, use `host.docker.internal` on Docker Desktop or the host gateway on
-Linux:
-
-```bash
-docker run --rm -p 8000:8000 \
-  -e VOICENET_DATABASE_URL=postgresql+psycopg://voicenet:voicenet@host.docker.internal:5432/voicenet \
-  voicenet
-```
 
 ## API
 
@@ -220,6 +240,8 @@ curl -sS -X POST http://localhost:8000/events \
     "metadata": {"channel": "voice"}
   }'
 ```
+
+Sending the same `event_id` a second time returns `409`.
 
 `GET /health` returns `200` with `status`, `database`, `policy_set_version`,
 `policy_config_hash`, `semantic_evaluator`, `semantic_ready`, and
@@ -294,10 +316,10 @@ semantic timeouts and 1,000 simulated persistence failures). Raw results are in
 
 ## Known limitations
 
-- **SQLite vs PostgreSQL:** unit tests use isolated file-backed SQLite for
-  speed. SQLite does not reproduce PostgreSQL row locking, connection-pool
-  behavior, or JSON/DDL semantics, so concurrency and durability claims are
-  verified separately against PostgreSQL.
+- **SQLite vs PostgreSQL:** unit tests and the Docker default use file-backed
+  SQLite for speed and portability. SQLite does not reproduce PostgreSQL row
+  locking, connection-pool behavior, or JSON/DDL semantics, so concurrency and
+  durability claims are verified separately against PostgreSQL.
 - **Single-node measurement:** the benchmark runs server and load generator on
   one 6-core laptop. Results describe this environment, not a production
   cluster.
