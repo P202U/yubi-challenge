@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voicenet"
+version = "0.1.0"
+description = "Deterministic policy, privacy, and audit layer for voice-agent conversations."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+authors = [{ name = "VoiceNet" }]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2.3",
+    "prometheus-client>=0.21.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "hypothesis>=6.115.0",
+    "locust>=2.32.0",
+    "ruff>=0.8.0",
+    "httpx>=0.28.0",
+]
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voicenet"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/voicenet", "tests", "README.md", "pyproject.toml", "uv.lock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"
+filterwarnings = ["error::DeprecationWarning"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "B011"]
+# Adversarial payloads intentionally contain ambiguous Unicode homoglyphs.
+"tests/adversarial/*.py" = ["RUF001"]

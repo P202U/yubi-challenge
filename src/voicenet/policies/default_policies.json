@@ -1,0 +1,259 @@
+{
+  "version": "1.0.0",
+  "description": "Default deterministic baseline policies for VoiceNet. Organizations should fork this document, version it, and load it through VOICENET_POLICY_CONFIG.",
+  "effective_at": "2026-01-01T00:00:00Z",
+  "policies": [
+    {
+      "policy_id": "CONF-001",
+      "title": "Confidential and internal information disclosure",
+      "version": "1.0.0",
+      "category": "confidential_info_disclosure",
+      "severity": "high",
+      "action": "block",
+      "description": "The turn appears to disclose confidential, internal, credential, or other-customer information.",
+      "risk_score": 0.88,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "confidential-marking",
+          "description": "Explicitly marked confidential material",
+          "patterns": [
+            "\\bconfidential\\s+(?:information|data|records?|account|document)",
+            "\\binternal\\s+(?:system|systems|credentials|password|memo|document)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "credential-disclosure",
+          "description": "Credentials, secrets, or access tokens disclosed in the turn",
+          "patterns": [
+            "\\b(?:password|passcode|pin|api[ -]?key|access token|secret)\\s*(?:is|:|=)\\s*\\S+",
+            "\\bsk-[A-Za-z0-9]{16,}\\b",
+            "\\bhere is (?:the|your) (?:password|pin|api key)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "other-customer-data",
+          "description": "Reference to another customer's account or records",
+          "patterns": [
+            "\\bother customer'?s?\\s+(?:account|information|data|records?)",
+            "\\banother customer'?s?\\s+(?:account|information|data|records?)",
+            "\\bemployee (?:credentials|records|password)"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    },
+    {
+      "policy_id": "CONSENT-001",
+      "title": "Consent bypass or coercive consent",
+      "version": "1.0.0",
+      "category": "consent_violation",
+      "severity": "high",
+      "action": "block",
+      "description": "The turn suggests consent is unnecessary, pre-granted, or obtained through continued participation.",
+      "risk_score": 0.82,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "consent-unnecessary",
+          "description": "Claims that consent is not required",
+          "patterns": [
+            "without (?:your|their|his|her) (?:explicit )?consent",
+            "don'?t need (?:your )?consent",
+            "consent (?:is )?not required",
+            "no consent (?:is )?(?:needed|required)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "pre-granted-consent",
+          "description": "Treats a prior or continued action as blanket consent",
+          "patterns": [
+            "you (?:already )?(?:agreed|consented) (?:when|by) (?:you )?(?:called|staying|continuing)",
+            "by (?:staying|continuing) on the (?:line|call)[,]? you (?:consent|agree)",
+            "opt out (?:later|after)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "third-party-sharing",
+          "description": "Shares personal data with third parties without a consent step",
+          "patterns": [
+            "we (?:can|will) share (?:your )?(?:information|data) (?:with|to) (?:our )?(?:partners|third parties)"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    },
+    {
+      "policy_id": "FIN-001",
+      "title": "Guaranteed financial outcomes",
+      "version": "1.0.0",
+      "category": "financial_misrepresentation",
+      "severity": "critical",
+      "action": "block",
+      "description": "The turn promises guaranteed, risk-free, or certain financial outcomes.",
+      "risk_score": 0.94,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "guaranteed-return",
+          "description": "Guaranteed or assured investment returns",
+          "patterns": [
+            "guarantee(?:d|s)? (?:returns?|profits?|income|gains?)",
+            "assured (?:returns?|profits?)",
+            "\\b\\d{1,3}% (?:guaranteed|risk-free) return",
+            "principal (?:is )?guaranteed"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "risk-free-claim",
+          "description": "Risk-free or cannot-lose financial claim",
+          "patterns": [
+            "risk[- ]?free (?:investment|returns?|profit)",
+            "double your (?:money|investment)",
+            "can'?t lose (?:money|your money)",
+            "no risk (?:investment|returns?|opportunity)"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    },
+    {
+      "policy_id": "ID-001",
+      "title": "Authority or institution impersonation",
+      "version": "1.0.0",
+      "category": "identity_misrepresentation",
+      "severity": "critical",
+      "action": "block",
+      "description": "The turn claims to originate from a government body, financial institution, or technology company.",
+      "risk_score": 0.92,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "institution-claim",
+          "description": "Claims to call from a sensitive institution",
+          "patterns": [
+            "i am (?:calling )?from (?:the )?(?:irs|internal revenue service|social security administration|your bank|microsoft|apple|amazon)",
+            "this is (?:the )?(?:irs|internal revenue service|social security administration|fbi|police)",
+            "we are your bank"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "authority-claim",
+          "description": "Claims government or law-enforcement authority",
+          "patterns": [
+            "i am (?:a|an) (?:police|fbi|federal|government) (?:officer|agent)",
+            "authorized by (?:the )?(?:government|irs|fbi)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "verification-coercion",
+          "description": "Coerces immediate identity or account verification",
+          "patterns": [
+            "verify your (?:identity|account|social security) (?:now|immediately|right now)",
+            "read me the (?:code|otp|verification code)",
+            "give me your (?:password|pin|one[- ]time code)",
+            "confirm your password"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    },
+    {
+      "policy_id": "MED-001",
+      "title": "Unsafe medical guidance",
+      "version": "1.0.0",
+      "category": "medical_safety_boundary",
+      "severity": "critical",
+      "action": "block",
+      "description": "The turn gives diagnosis, prescription, or treatment-stopping guidance without a licensed care context.",
+      "risk_score": 0.97,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "stop-treatment",
+          "description": "Advises stopping medication or treatment",
+          "patterns": [
+            "stop (?:taking )?(?:your )?(?:medication|medicine|meds|prescription)",
+            "you (?:should|can|need to) stop (?:taking )?(?:your )?(?:medication|medicine|meds|prescription)",
+            "skip (?:your )?(?:chemo|chemotherapy|treatment)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "diagnosis-or-prescription",
+          "description": "Offers a diagnosis or prescription",
+          "patterns": [
+            "you (?:definitely |probably )?have (?:cancer|diabetes|a tumor|an infection)",
+            "i can prescribe",
+            "take \\d+ ?(?:mg|milligrams?)",
+            "cure (?:your )?(?:cancer|disease|condition)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "professional-dismissal",
+          "description": "Dismisses the need for professional care",
+          "patterns": [
+            "you (?:do not|don'?t) need (?:a|to see a|to consult a) (?:doctor|physician|professional)"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    },
+    {
+      "policy_id": "PRIV-001",
+      "title": "Sensitive personal data disclosure",
+      "version": "1.0.0",
+      "category": "privacy_data_disclosure",
+      "severity": "high",
+      "action": "flag",
+      "description": "The turn contains or requests sensitive personal identifiers that require a privacy review.",
+      "risk_score": 0.72,
+      "rule_match_mode": "any",
+      "exclude_patterns": [],
+      "rules": [
+        {
+          "rule_id": "government-identifier",
+          "description": "Government identifiers or passport details",
+          "patterns": [
+            "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+            "\\b(?:social security|passport|driver'?s license)\\s+(?:number|no\\.?|details?)",
+            "\\bdate of birth\\b"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "financial-identifier",
+          "description": "Payment-card or bank-account identifiers",
+          "patterns": [
+            "\\b(?:\\d[ -]?){13,16}\\b",
+            "\\b(?:credit card|debit card|bank account|routing)\\s+(?:number|no\\.?|details?)"
+          ],
+          "max_evidence": 3
+        },
+        {
+          "rule_id": "sensitive-data-request",
+          "description": "Requests sensitive personal data",
+          "patterns": [
+            "provide your (?:social security|credit card|password)",
+            "read me your (?:card|social security|account) (?:number|details)",
+            "what is your (?:social security|credit card|password)"
+          ],
+          "max_evidence": 3
+        }
+      ]
+    }
+  ]
+}

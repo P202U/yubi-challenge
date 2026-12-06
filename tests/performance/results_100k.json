@@ -1,0 +1,174 @@
+{
+  "benchmark": "VoiceNet 100k deterministic PostgreSQL benchmark",
+  "generated_at": "2026-12-06T08:41:14.259369+00:00",
+  "specs": {
+    "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+    "cpu_count": 12,
+    "memory_total_mb": 15319.4,
+    "os": "Linux 7.2.15-arch1-1",
+    "platform": "Linux-7.2.15-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.12.15",
+    "postgres": "PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.2.1 20260810, 64-bit",
+    "database_url": "postgresql+psycopg://voicenet:voicenet@localhost:5432/voicenet",
+    "seed": 42,
+    "client_workers": 16,
+    "server_workers": 4,
+    "scale": 1.0,
+    "transport": "uvicorn HTTP on 127.0.0.1 with 4 server processes and pooled httpx clients"
+  },
+  "duration_seconds": 294.7,
+  "planned_events": 100000,
+  "measured_submissions": 100000,
+  "throughput_events_per_sec": 339.32,
+  "cpu": {
+    "server_cpu_seconds": 1295.33,
+    "client_cpu_seconds": 126.51,
+    "total_cpu_seconds": 1421.84,
+    "average_cpu_percent_of_one_core": 482.46,
+    "normalized_percent_of_all_cores": 40.21
+  },
+  "memory": {
+    "peak_rss_mb": 640.51,
+    "peak_server_rss_mb": 399.04,
+    "peak_client_rss_mb": 245.46,
+    "total_system_mb": 15319.4
+  },
+  "outcomes": {
+    "committed_201": 93000,
+    "deduplicated_409": 6000,
+    "unexpected_responses": 0,
+    "unexpected_error_rate": 0.0
+  },
+  "database_after_run": {
+    "totals": {
+      "events": 93200,
+      "evaluations": 93200,
+      "violations": 20976,
+      "alerts": 20976,
+      "open_alerts": 20976,
+      "failures": 2000,
+      "sessions": 83200
+    },
+    "semantic_status_breakdown": {
+      "completed": 92200,
+      "timeout": 1000
+    },
+    "evaluations_by_action": {
+      "flag": 14920,
+      "allow": 71224,
+      "block": 7056
+    }
+  },
+  "prometheus_exposition_bytes": 4559,
+  "scenarios": [
+    {
+      "scenario": "normal",
+      "submissions": 60000,
+      "status_codes": {
+        "201": 60000
+      },
+      "throughput_events_per_sec": 333.8,
+      "latency_ms": {
+        "p50": 50.39,
+        "p95": 67.51,
+        "p99": 79.03,
+        "mean": 47.91,
+        "max": 506.68
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 179.75
+    },
+    {
+      "scenario": "burst",
+      "submissions": 20000,
+      "status_codes": {
+        "201": 20000
+      },
+      "throughput_events_per_sec": 329.04,
+      "latency_ms": {
+        "p50": 95.19,
+        "p95": 120.67,
+        "p99": 145.55,
+        "mean": 97.17,
+        "max": 675.27
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 60.783
+    },
+    {
+      "scenario": "concurrent",
+      "submissions": 10000,
+      "status_codes": {
+        "201": 10000
+      },
+      "throughput_events_per_sec": 352.74,
+      "latency_ms": {
+        "p50": 48.12,
+        "p95": 63.34,
+        "p99": 72.52,
+        "mean": 45.32,
+        "max": 234.27
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 28.35
+    },
+    {
+      "scenario": "duplicate_heavy",
+      "submissions": 8000,
+      "status_codes": {
+        "201": 2000,
+        "409": 6000
+      },
+      "throughput_events_per_sec": 717.61,
+      "latency_ms": {
+        "p50": 15.88,
+        "p95": 55.89,
+        "p99": 65.07,
+        "mean": 22.25,
+        "max": 178.5
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 11.148
+    },
+    {
+      "scenario": "semantic_timeout",
+      "submissions": 1000,
+      "status_codes": {
+        "201": 1000
+      },
+      "throughput_events_per_sec": 244.93,
+      "latency_ms": {
+        "p50": 51.16,
+        "p95": 122.83,
+        "p99": 158.79,
+        "mean": 64.89,
+        "max": 195.96
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 4.083
+    },
+    {
+      "scenario": "db_failure",
+      "submissions": 1000,
+      "status_codes": {
+        "500": 1000
+      },
+      "throughput_events_per_sec": 313.9,
+      "latency_ms": {
+        "p50": 39.04,
+        "p95": 105.47,
+        "p99": 147.68,
+        "mean": 50.58,
+        "max": 182.71
+      },
+      "error_rate": 0.0,
+      "unexpected_responses": 0,
+      "wall_seconds": 3.186
+    }
+  ]
+}
